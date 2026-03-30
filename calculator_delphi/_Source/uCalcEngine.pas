@@ -3,7 +3,7 @@ unit uCalcEngine;
 interface
 
 uses
-  System.SysUtils, System.Math;
+  System.SysUtils, System.Math, System.Classes;
 
 type
   TCalcState = (csInputFirst, csInputSecond, csResult, csError);
@@ -80,9 +80,9 @@ function TCalcEngine.OperatorSymbol(Op: TOperatorKind): string;
 begin
   case Op of
     opAdd:      Result := '+';
-    opSubtract: Result := '-';
-    opMultiply: Result := #$00D7; // ×
-    opDivide:   Result := #$00F7; // ÷
+    opSubtract: Result := WideChar($2212); // −
+    opMultiply: Result := WideChar($00D7); // ×
+    opDivide:   Result := WideChar($00F7); // ÷
   else
     Result := '';
   end;

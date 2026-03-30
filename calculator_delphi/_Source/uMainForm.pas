@@ -21,6 +21,7 @@ type
     procedure FormDestroy(Sender: TObject);
     procedure FormResize(Sender: TObject);
     procedure FormKeyDown(Sender: TObject; var Key: Word; Shift: TShiftState);
+    procedure FormKeyPress(Sender: TObject; var Key: Char);
   private
     // 패널
     pnlTitleBar:     TPanel;
@@ -69,37 +70,38 @@ implementation
 const
   CLR_BG = $00F3F3F3;
 
+  // 특수문자: ⌫=#$232B  ¹=#$00B9  ²=#$00B2  √=#$221A  ÷=#$00F7  ×=#$00D7  −=#$2212
   BUTTON_DEFS: array[0..23] of TButtonDef = (
     // 행 0 - 기능
-    (Caption:'%';     Kind:bkFunction; Row:0; Col:0; Action:'func_pct'),
-    (Caption:'CE';    Kind:bkFunction; Row:0; Col:1; Action:'func_ce'),
-    (Caption:'C';     Kind:bkFunction; Row:0; Col:2; Action:'func_c'),
-    (Caption:'⌫';     Kind:bkFunction; Row:0; Col:3; Action:'func_back'),
+    (Caption:'%';                              Kind:bkFunction; Row:0; Col:0; Action:'func_pct'),
+    (Caption:'CE';                             Kind:bkFunction; Row:0; Col:1; Action:'func_ce'),
+    (Caption:'C';                              Kind:bkFunction; Row:0; Col:2; Action:'func_c'),
+    (Caption:#$232B;                           Kind:bkFunction; Row:0; Col:3; Action:'func_back'),
     // 행 1 - 수학
-    (Caption:'¹/x';  Kind:bkFunction; Row:1; Col:0; Action:'func_recip'),
-    (Caption:'x²';   Kind:bkFunction; Row:1; Col:1; Action:'func_sq'),
-    (Caption:'²√x';  Kind:bkFunction; Row:1; Col:2; Action:'func_sqrt'),
-    (Caption:'÷';    Kind:bkOperator; Row:1; Col:3; Action:'op_div'),
+    (Caption:#$00B9+'/x';                      Kind:bkFunction; Row:1; Col:0; Action:'func_recip'),
+    (Caption:'x'+#$00B2;                       Kind:bkFunction; Row:1; Col:1; Action:'func_sq'),
+    (Caption:#$00B2+#$221A+'x';               Kind:bkFunction; Row:1; Col:2; Action:'func_sqrt'),
+    (Caption:#$00F7;                           Kind:bkOperator; Row:1; Col:3; Action:'op_div'),
     // 행 2
     (Caption:'7'; Kind:bkNumber;   Row:2; Col:0; Action:'digit_7'),
     (Caption:'8'; Kind:bkNumber;   Row:2; Col:1; Action:'digit_8'),
     (Caption:'9'; Kind:bkNumber;   Row:2; Col:2; Action:'digit_9'),
-    (Caption:'×'; Kind:bkOperator; Row:2; Col:3; Action:'op_mul'),
+    (Caption:#$00D7;               Kind:bkOperator; Row:2; Col:3; Action:'op_mul'),
     // 행 3
     (Caption:'4'; Kind:bkNumber;   Row:3; Col:0; Action:'digit_4'),
     (Caption:'5'; Kind:bkNumber;   Row:3; Col:1; Action:'digit_5'),
     (Caption:'6'; Kind:bkNumber;   Row:3; Col:2; Action:'digit_6'),
-    (Caption:'−'; Kind:bkOperator; Row:3; Col:3; Action:'op_sub'),
+    (Caption:#$2212;               Kind:bkOperator; Row:3; Col:3; Action:'op_sub'),
     // 행 4
     (Caption:'1'; Kind:bkNumber;   Row:4; Col:0; Action:'digit_1'),
     (Caption:'2'; Kind:bkNumber;   Row:4; Col:1; Action:'digit_2'),
     (Caption:'3'; Kind:bkNumber;   Row:4; Col:2; Action:'digit_3'),
     (Caption:'+'; Kind:bkOperator; Row:4; Col:3; Action:'op_add'),
     // 행 5
-    (Caption:'+/−'; Kind:bkFunction; Row:5; Col:0; Action:'func_neg'),
-    (Caption:'0';   Kind:bkNumber;   Row:5; Col:1; Action:'digit_0'),
-    (Caption:'.';   Kind:bkNumber;   Row:5; Col:2; Action:'digit_dot'),
-    (Caption:'=';   Kind:bkEquals;   Row:5; Col:3; Action:'calc')
+    (Caption:'+/'+#$2212;          Kind:bkFunction; Row:5; Col:0; Action:'func_neg'),
+    (Caption:'0';                  Kind:bkNumber;   Row:5; Col:1; Action:'digit_0'),
+    (Caption:'.';                  Kind:bkNumber;   Row:5; Col:2; Action:'digit_dot'),
+    (Caption:'=';                  Kind:bkEquals;   Row:5; Col:3; Action:'calc')
   );
 
 procedure TMainForm.FormCreate(Sender: TObject);
@@ -375,22 +377,31 @@ end;
 
 procedure TMainForm.FormKeyDown(Sender: TObject; var Key: Word; Shift: TShiftState);
 begin
+  // 비출력 특수키만 처리 (출력 가능한 문자는 FormKeyPress에서 처리)
   case Key of
-    Ord('0')..Ord('9'): FEngine.InputDigit(Chr(Key));
-    Ord('+'): FEngine.InputOperator(opAdd);
-    Ord('-'): FEngine.InputOperator(opSubtract);
-    Ord('*'): FEngine.InputOperator(opMultiply);
-    Ord('/'): FEngine.InputOperator(opDivide);
-    Ord('%'): FEngine.ApplyPercent;
-    Ord('R'), Ord('r'): FEngine.ApplyReciprocal;
-    Ord('@'): FEngine.ApplySqrt;
-    Ord('Q'), Ord('q'): FEngine.ApplySquare;
-    Ord('.'): FEngine.InputDecimalPoint;
-    VK_RETURN:    begin FHistory.AddEntry(FEngine.ExpressionText, FEngine.DisplayValue); FEngine.Calculate; end;
-    VK_ESCAPE:    FEngine.ClearAll;
-    VK_DELETE:    FEngine.ClearEntry;
-    VK_BACK:      FEngine.Backspace;
-    VK_F9:        FEngine.ApplyNegate;
+    VK_RETURN: begin FHistory.AddEntry(FEngine.ExpressionText, FEngine.DisplayValue); FEngine.Calculate; end;
+    VK_ESCAPE: FEngine.ClearAll;
+    VK_DELETE: FEngine.ClearEntry;
+    VK_BACK:   FEngine.Backspace;
+    VK_F9:     FEngine.ApplyNegate;
+  end;
+end;
+
+procedure TMainForm.FormKeyPress(Sender: TObject; var Key: Char);
+begin
+  // 출력 가능한 문자 처리 (VK 코드 충돌 없음)
+  case Key of
+    '0'..'9': FEngine.InputDigit(Key);
+    '+': FEngine.InputOperator(opAdd);
+    '-': FEngine.InputOperator(opSubtract);
+    '*': FEngine.InputOperator(opMultiply);
+    '/': FEngine.InputOperator(opDivide);
+    '%': FEngine.ApplyPercent;
+    'r', 'R': FEngine.ApplyReciprocal;
+    '@': FEngine.ApplySqrt;
+    'q', 'Q': FEngine.ApplySquare;
+    '.', ',': FEngine.InputDecimalPoint;
+    '=': begin FHistory.AddEntry(FEngine.ExpressionText, FEngine.DisplayValue); FEngine.Calculate; end;
   end;
 end;
 
