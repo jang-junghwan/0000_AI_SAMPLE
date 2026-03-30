@@ -14,7 +14,7 @@ uses
 begin
   Application.Initialize;
   Application.MainFormOnTaskbar := True;
-  Application.Title := '계산기';
+  Application.Title := #$ACC4#$C0B0#$AE30;
   Application.CreateForm(TMainForm, MainForm);
   Application.Run;
 end.

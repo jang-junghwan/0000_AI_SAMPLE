@@ -106,7 +106,7 @@ const
 
 procedure TMainForm.FormCreate(Sender: TObject);
 begin
-  Caption    := '계산기';
+  Caption    := #$ACC4#$C0B0#$AE30;
   Color      := CLR_BG;
   Font.Name  := 'Segoe UI';
   KeyPreview := True;
@@ -164,7 +164,7 @@ begin
 
   lblHamburger := TLabel.Create(Self);
   lblHamburger.Parent    := pnlTitleBar;
-  lblHamburger.Caption   := '☰';
+  lblHamburger.Caption   := #$2630;
   lblHamburger.Font.Size := 16;
   lblHamburger.Left      := 12;
   lblHamburger.Top       := 12;
@@ -173,7 +173,7 @@ begin
 
   lblTitle := TLabel.Create(Self);
   lblTitle.Parent     := pnlTitleBar;
-  lblTitle.Caption    := '표준';
+  lblTitle.Caption    := #$D45C#$C900;
   lblTitle.Font.Size  := 14;
   lblTitle.Font.Style := [fsBold];
   lblTitle.Left       := 44;
@@ -181,7 +181,7 @@ begin
 
   lblHistory := TLabel.Create(Self);
   lblHistory.Parent    := pnlTitleBar;
-  lblHistory.Caption   := '↺';
+  lblHistory.Caption   := #$21BA;
   lblHistory.Font.Size := 16;
   lblHistory.Align     := alRight;
   lblHistory.Alignment := taRightJustify;
@@ -215,7 +215,7 @@ begin
   MakeMemBtn(btnMC,   'MC',  'mc',  0);
   MakeMemBtn(btnMR,   'MR',  'mr',  0);
   MakeMemBtn(btnMAdd, 'M+',  'm+',  0);
-  MakeMemBtn(btnMSub, 'M−',  'm-',  0);
+  MakeMemBtn(btnMSub, 'M-',  'm-',  0);
   MakeMemBtn(btnMS,   'MS',  'ms',  0);
   MakeMemBtn(btnMv,   'Mv',  'mv',  0);
 end;

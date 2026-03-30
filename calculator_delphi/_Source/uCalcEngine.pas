@@ -105,7 +105,7 @@ begin
   if IsNan(Value) or IsInfinite(Value) then
   begin
     FState := csError;
-    Result := '0으로 나눌 수 없습니다';
+    Result := '0'#$C73C#$B85C' '#$B098#$B20C' '#$C218' '#$C5C6#$C2B5#$B2C8#$B2E4;
     Exit;
   end;
 
@@ -332,7 +332,7 @@ begin
   Val := ParseInput;
   if Val = 0 then
   begin
-    FCurrentInput := '0으로 나눌 수 없습니다';
+    FCurrentInput := '0'#$C73C#$B85C' '#$B098#$B20C' '#$C218' '#$C5C6#$C2B5#$B2C8#$B2E4;
     FState := csError;
     NotifyDisplay;
     Exit;
@@ -373,7 +373,7 @@ begin
   Val := ParseInput;
   if Val < 0 then
   begin
-    FCurrentInput := '잘못된 입력입니다';
+    FCurrentInput := #$C798#$BABB#$B41C' '#$C785#$B825#$C785#$B2C8#$B2E4;
     FState := csError;
     NotifyDisplay;
     Exit;
